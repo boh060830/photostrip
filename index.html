@@ -1,593 +1,2629 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>EXhOrizon in Kaohsiung</title>
-  
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="favicon.png">
-
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="EXhOrizon in Kaohsiung 拍貼機">
-  <meta property="og:description" content="來體驗專屬 EXhOrizon 拍貼機，留下你的韓系宇宙風拍貼吧！">
-  <meta property="og:image" content="favicon.png">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
-  <!-- 導入像素風字體與微軟正黑體支援 -->
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>象山 AR 明信片</title>
   <style>
-    html, body, div, h1, p, video, canvas, img, button, label {
-      box-sizing: border-box !important;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
       padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      min-height: 100vh;
-      background-color: #090a0f !important;
-      background-image: 
-        radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 40px 70px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(1px 1px at 90px 40px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%) !important;
-      background-repeat: repeat, repeat, repeat, repeat, no-repeat;
-      background-size: 300px 300px, 300px 300px, 300px 300px, 300px 300px, 100% 100%;
-      color: #ffffff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 15px;
-      font-family: Arial, sans-serif;
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      background: rgba(23, 25, 38, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 20px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
-      width: 720px;
-      max-width: 95vw;
-    }
-
-    .music-toggle-btn {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(56, 189, 248, 0.6);
-      color: #38bdf8;
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      z-index: 200;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
-      transition: all 0.3s ease;
-    }
-
-    .music-toggle-btn:hover {
-      background: rgba(30, 58, 138, 0.9);
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.7);
-      transform: scale(1.05);
-    }
-
-    .music-toggle-btn.playing {
-      border-color: #4ade80;
-      color: #4ade80;
-      box-shadow: 0 0 12px rgba(74, 222, 128, 0.5);
-    }
-
-    .main-layout {
-      display: flex;
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 20px;
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    h1.exo-title {
-      width: 100%;
-      text-align: center;
-      font-family: 'Orbitron', Impact, sans-serif !important;
-      font-weight: 800;
-      font-size: 20px;
-      letter-spacing: 2px;
-      margin-bottom: 6px;
-      color: #ffffff;
-      text-transform: uppercase;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.7), 
-                  0 0 20px rgba(99, 102, 241, 0.9),
-                  0 0 30px rgba(56, 189, 248, 0.5);
-    }
-
-    /* 🎯 像素風跑馬燈樣式 */
-    .marquee-container {
-      width: 100%;
-      overflow: hidden;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 8px;
-      padding: 6px 0;
-      margin-bottom: 12px;
-      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
-    }
-
-    .marquee-text {
-      display: inline-block;
-      white-space: nowrap;
-      animation: marqueeScroll 12s linear infinite;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      color: #38bdf8;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
-      letter-spacing: 2px;
-    }
-
-    @keyframes marqueeScroll {
-      0% { transform: translateX(100%); }
-      100% { transform: translateX(-100%); }
-    }
-
-    .controls-panel {
-      flex: 1;
-      min-width: 0;
+      background-color: #151F19;
+      background-image:
+        radial-gradient(circle at 20% 12%, rgba(56, 86, 66, 0.32), transparent 52%),
+        radial-gradient(circle at 82% 88%, rgba(139, 94, 60, 0.22), transparent 52%);
+      color: #F4EFE6;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", "Hiragino Sans", "Meiryo", "Malgun Gothic", sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      position: relative;
-      z-index: 50;
+      justify-content: space-between;
+      height: 100dvh;
+      overflow: hidden;
     }
 
-    .preview-panel {
-      width: 240px;
-      flex-shrink: 0;
+    /* 1. 極簡頂部列 */
+    .top-hud {
+      width: 100%;
+      max-width: 960px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 4px;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: space-between;
+      z-index: 25;
+      flex-shrink: 0;
     }
 
-    .camera-container {
+    .lang-dropdown {
+      position: relative;
+    }
+    .hud-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: rgba(24, 35, 28, 0.72);
+      color: #F4EFE6;
+      border: 1px solid rgba(244, 239, 230, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 34px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+    }
+    .hud-pill-btn:hover { background: rgba(38, 55, 44, 0.88); }
+    .hud-pill-btn:active { transform: scale(0.95); }
+    .hud-pill-btn.icon-only {
+      width: 34px;
+      padding: 0;
+      font-size: 15px;
+    }
+    .hud-pill-btn.sound-on {
+      border-color: #C9966E;
+      background: rgba(68, 49, 34, 0.85);
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 112px;
+      background: rgba(22, 33, 26, 0.96);
+      border: 1px solid rgba(244, 239, 230, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 4px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 40;
+    }
+    .lang-menu.open { display: flex; }
+    .lang-option {
+      background: transparent;
+      color: #D6E2D9;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s ease;
+    }
+    .lang-option:hover { background: rgba(255, 255, 255, 0.08); }
+    .lang-option.active {
+      background: linear-gradient(180deg, #9B6B46 0%, #7D5232 100%);
+      color: #FFFFFF;
+    }
+
+    /* 2. 全幅取景框 */
+    .viewfinder-area {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      min-height: 0;
+      padding: 4px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #000;
-      border-radius: 12px;
+      height: auto;
+      max-height: 100%;
+      aspect-ratio: 1024 / 724;
+      background: #0F1612;
+      border-radius: 16px;
       overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 16px 42px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(244, 239, 230, 0.14);
     }
-
-    #webcam {
+    .stage.portrait {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 724 / 1024;
+    }
+    canvas {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-    }
-
-    #webcam.front-camera {
-      transform: scaleX(-1);
-    }
-
-    #webcam.rear-camera {
-      transform: scaleX(1);
-    }
-
-    #flash-effect {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      background: white;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 60;
-      transition: opacity 0.1s ease-out;
-    }
-
-    #flash-effect.flash-active {
-      opacity: 0.95;
-    }
-
-    #countdown-overlay {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 80px;
-      font-weight: 900;
-      color: #38bdf8;
-      text-shadow: 0 0 25px rgba(0, 0, 0, 0.9), 0 0 10px rgba(56, 189, 248, 0.8);
-      z-index: 999;
-    }
-
-    .flip-btn {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #ffffff;
-      border-radius: 50%;
-      width: 34px;
-      height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 80;
-      transition: all 0.2s ease;
-    }
-
-    .flip-btn:hover {
-      background: rgba(56, 189, 248, 0.8);
-      transform: rotate(180deg);
-    }
-
-    .buttons {
-      margin-top: 12px;
-      display: flex;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .btn {
-      position: relative;
-      z-index: 100;
-      flex: 1;
-      padding: 12px 8px;
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      border-radius: 10px;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-      color: #ffffff;
-      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-      box-shadow: 0 0 12px rgba(59, 130, 246, 0.5), inset 0 0 8px rgba(255, 255, 255, 0.2);
-      transition: all 0.2s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
-      border-color: #38bdf8;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
-    }
-
-    .btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-      box-shadow: none;
-      background: #1e293b;
-      border-color: #334155;
-    }
-
-    .btn.secondary {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      border-color: rgba(56, 189, 248, 0.3);
-      color: #93c5fd;
-    }
-
-    .btn.success {
-      margin-top: 15px;
-      width: 100%;
-      font-size: 14px;
-      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-      border-color: #7dd3fc;
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
-    }
-
-    .btn.video-btn {
-      margin-top: 8px;
-      width: 100%;
-      font-size: 13px;
-      background: linear-gradient(135deg, #4c1d95 0%, #8b5cf6 100%);
-      border-color: #c084fc;
-      box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
-    }
-
-    .picker-group {
-      margin-top: 10px;
-      width: 100%;
-    }
-
-    .picker-group label {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 5px;
       display: block;
     }
 
-    .options-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+    /* 3. 底部操作區 */
+    .bottom-camera-deck {
       width: 100%;
+      max-width: 560px;
+      padding: 4px 14px max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 25;
+      flex-shrink: 0;
     }
 
-    .frame-option {
-      height: 48px;
-      background: #0f172a;
-      border: 2px solid #1e3a8a;
-      border-radius: 8px;
+    .filter-capsule {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: rgba(22, 33, 26, 0.78);
+      border: 1px solid rgba(244, 239, 230, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-capsule::-webkit-scrollbar { display: none; }
+
+    .logo-chip {
+      height: 36px;
+      min-width: 36px;
+      padding: 4px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
       cursor: pointer;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid transparent;
+      color: #FFFDF9;
+      user-select: none;
+      transition: all 0.22s cubic-bezier(0.22, 0.85, 0.36, 1);
+      flex-shrink: 0;
+    }
+    .logo-chip:active { transform: scale(0.94); }
+    .logo-chip img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .logo-chip .chip-label {
+      max-width: 0;
+      opacity: 0;
       overflow: hidden;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      transition: max-width 0.24s ease, opacity 0.18s ease, margin-left 0.2s ease;
     }
 
-    .frame-option.active {
-      border-color: #38bdf8;
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.8);
+    .logo-chip.active {
+      padding: 4px 12px 4px 6px;
+      transform: scale(1.04);
+    }
+    .logo-chip.active img {
+      transform: scale(1.08);
+    }
+    .logo-chip.active .chip-label {
+      max-width: 110px;
+      opacity: 1;
+      margin-left: 6px;
+    }
+    .logo-chip.active-basic {
+      background: rgba(52, 118, 66, 0.92);
+      border-color: #9EE09A;
+      box-shadow: 0 0 14px rgba(126, 214, 124, 0.45);
+    }
+    .logo-chip.active-cupid {
+      background: rgba(176, 66, 108, 0.92);
+      border-color: #FFB8D0;
+      box-shadow: 0 0 14px rgba(245, 130, 170, 0.5);
+    }
+    .logo-chip.active-bubble {
+      background: rgba(46, 118, 146, 0.92);
+      border-color: #B4ECFA;
+      box-shadow: 0 0 14px rgba(132, 214, 238, 0.5);
+    }
+    .logo-chip.active-wally {
+      background: rgba(196, 36, 36, 0.92);
+      border-color: #FFE2E2;
+      box-shadow: 0 0 14px rgba(235, 68, 68, 0.55);
     }
 
-    .frame-option img {
+    .shutter-dock {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+    .dock-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dock-side.left { justify-content: flex-start; }
+    .dock-side.right { justify-content: flex-end; }
+
+    .album-thumb-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(28, 41, 33, 0.9);
+      border: 1.5px solid rgba(244, 239, 230, 0.32);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, border-color 0.18s ease;
+    }
+    .album-thumb-btn:active { transform: scale(0.93); }
+    .album-thumb-btn img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      pointer-events: none;
-    }
-
-    #photo-strip {
-      position: relative;
-      width: 240px;
-      height: 720px;
-      background-color: transparent;
-      overflow: hidden;
-      border-radius: 6px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
-    }
-
-    .photo-layer {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      z-index: 1;
-    }
-
-    .photo-frame {
-      position: absolute;
-      left: 18px;
-      width: 204px;
-      height: 141px;
-      background-color: #000;
-      overflow: hidden;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .photo-frame canvas {
-      width: 100% !important;
-      height: 100% !important;
-      object-fit: cover !important;
-    }
-
-    #frame-overlay {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      object-fit: fill;
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    #final-result-img {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      z-index: 20;
-      object-fit: fill;
-      cursor: pointer;
       display: none;
     }
-
-    #final-result-img.printing-animation {
-      animation: photoPrintSlide 1.8s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+    .album-thumb-btn.has-photo img { display: block; }
+    .album-thumb-btn.has-photo .album-placeholder { display: none; }
+    .album-placeholder {
+      font-size: 18px;
+      line-height: 1;
     }
 
-    @keyframes photoPrintSlide {
-      0% {
-        transform: translateY(-100%);
-        opacity: 0.1;
-        filter: brightness(2.5) contrast(0.5);
-      }
-      50% {
-        opacity: 0.7;
-        filter: brightness(1.3) contrast(0.9);
-      }
-      100% {
-        transform: translateY(0);
-        opacity: 1;
-        filter: brightness(1) contrast(1);
-      }
-    }
-
-    /* 🐾 無框線小精靈與專屬黑體對話框樣式 */
-    .desktop-pet {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      z-index: 9999;
+    .cam-return-chip {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(156, 107, 69, 0.9);
+      border: 1px solid #F4EFE6;
+      color: #FFFDF9;
+      font-size: 11px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 4px;
       cursor: pointer;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      animation: petFloat 3s ease-in-out infinite;
-      user-select: none;
+      white-space: nowrap;
+    }
+    .cam-return-chip.visible { display: inline-flex; }
+
+    .dock-icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: rgba(26, 38, 30, 0.82);
+      border: 1px solid rgba(244, 239, 230, 0.22);
+      color: #F4EFE6;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .dock-icon-btn:hover { background: rgba(38, 56, 44, 0.95); }
+    .dock-icon-btn:active { transform: scale(0.92); }
+    .dock-icon-btn .mini-tag {
+      font-size: 9px;
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: 0.2px;
+      opacity: 0.9;
+    }
+    .dock-icon-btn.ar-active {
+      background: rgba(54, 92, 66, 0.9);
+      border-color: #9EE09A;
+      color: #FFFFFF;
+      box-shadow: 0 0 12px rgba(126, 214, 124, 0.35);
     }
 
-    .pet-avatar {
-      width: 75px;
-      height: 75px;
+    .polaroid-shutter-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      padding: 4px;
+      background: transparent;
+      border: 3.5px solid #F6F1E7;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.55),
+        inset 0 0 0 2px rgba(21, 31, 25, 0.45);
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s ease;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+      transition: transform 0.12s ease;
     }
-
-    .pet-avatar img {
+    .polaroid-shutter-btn:active { transform: scale(0.91); }
+    .shutter-core {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      image-rendering: pixelated;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #C48E62 0%, #986741 65%, #754C2D 100%);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      transition: background 0.18s ease;
+    }
+    .polaroid-shutter-btn:hover .shutter-core {
+      background: radial-gradient(circle at 35% 30%, #D19B6E 0%, #A6724A 65%, #825534 100%);
     }
 
-    .desktop-pet:hover .pet-avatar {
-      transform: scale(1.15) rotate(5deg);
-    }
-
-    .pet-bubble {
-      background: rgba(15, 23, 42, 0.95);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; /* 🎯 中文字使用黑體 */
-      font-weight: 700;
-      font-size: 11px;
-      white-space: nowrap;
-      line-height: 1.5;
-      border: 1.5px solid;
-      transition: all 0.3s ease;
-    }
-
-    @keyframes petFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    #youtube-player-container, #hidden-recorder-container {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
+    .flash-layer {
+      position: fixed;
+      inset: 0;
+      background: #FFFDF7;
       opacity: 0;
       pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.35s ease-out;
+    }
+    .flash-layer.active {
+      opacity: 0.95;
+      transition: none;
     }
 
-    @media (max-width: 650px) {
-      .main-layout {
-        flex-direction: column;
-        align-items: center;
+    /* 拍完照後的沖洗與編輯彈窗 */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 13, 0.9);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .modal.open { display: flex; }
+
+    .printer-slot {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: auto;
+    }
+    .slot-lip {
+      width: 90%;
+      height: 12px;
+      background: linear-gradient(180deg, #121914 0%, #4A3525 50%, #111713 100%);
+      border: 1.5px solid #7C5B42;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+      z-index: 2;
+    }
+    .photo-eject-clip {
+      width: 100%;
+      overflow: hidden;
+      padding: 0 8px 10px;
+      margin-top: -5px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .polaroid-sheet {
+      position: relative;
+      background-color: #F5EFE4;
+      background-image:
+        radial-gradient(rgba(139, 94, 60, 0.06) 1px, transparent 0),
+        linear-gradient(180deg, #F8F3EA 0%, #EDE4D3 100%);
+      background-size: 14px 14px, 100% 100%;
+      border: 1px solid #D8CBB6;
+      padding: 10px 10px 12px;
+      border-radius: 10px;
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.68),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+      transform: translateY(-105%);
+      transition: transform 1.2s cubic-bezier(0.22, 0.85, 0.36, 1);
+      width: 100%;
+      max-width: 480px;
+    }
+    .modal.open .polaroid-sheet.ejected {
+      transform: translateY(0);
+    }
+
+    .card-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .card-flip-corner-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(22, 33, 26, 0.78);
+      color: #FFFDF9;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      font-size: 17px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 16;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.15s ease, background 0.18s ease;
+    }
+    .polaroid-sheet.developed-ready .card-flip-corner-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .card-flip-corner-btn:hover { background: rgba(42, 62, 49, 0.94); }
+    .card-flip-corner-btn:active { transform: scale(0.9) rotate(45deg); }
+
+    .polaroid-sheet img {
+      max-width: 100%;
+      max-height: 48dvh;
+      width: auto;
+      height: auto;
+      border-radius: 5px;
+      display: block;
+      margin: 0 auto;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      -webkit-touch-callout: default;
+      user-select: none;
+      -webkit-user-select: none;
+      filter: brightness(0.2) contrast(0.58) sepia(0.88) blur(6px);
+      transition: filter 2.2s ease-out 0.35s;
+    }
+    .modal.open .polaroid-sheet.ejected img {
+      filter: brightness(1) contrast(1.03) sepia(0.06) blur(0px);
+    }
+
+    .polaroid-sheet.retro-stamp-strike {
+      animation: taiwanStampStrike 0.44s cubic-bezier(0.18, 0.88, 0.32, 1.15);
+    }
+    @keyframes taiwanStampStrike {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      28% { transform: translateY(-5px) scale(1.015) rotate(-0.6deg); }
+      56% { transform: translateY(5px) scale(0.976) rotate(0.7deg); }
+      78% { transform: translateY(-1.5px) scale(0.996) rotate(-0.25deg); }
+      100% { transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    .retro-stamp-fx {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 76px;
+      height: 76px;
+      margin-left: -38px;
+      margin-top: -38px;
+      border-radius: 999px;
+      border: 3px double rgba(47, 82, 58, 0.92);
+      background: radial-gradient(circle, rgba(47, 82, 58, 0.24) 0%, rgba(47, 82, 58, 0.04) 72%, transparent 100%);
+      box-shadow: 0 0 0 2px rgba(245, 239, 227, 0.7), inset 0 0 10px rgba(47, 82, 58, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 15;
+    }
+    .retro-stamp-fx.cupid {
+      border-color: rgba(200, 90, 124, 0.94);
+      background: radial-gradient(circle, rgba(200, 90, 124, 0.24) 0%, rgba(200, 90, 124, 0.04) 72%, transparent 100%);
+      box-shadow: 0 0 0 2px rgba(255, 245, 248, 0.75), inset 0 0 10px rgba(200, 90, 124, 0.25);
+    }
+    .retro-stamp-fx.bubble {
+      border-color: rgba(74, 123, 136, 0.94);
+      background: radial-gradient(circle, rgba(114, 176, 192, 0.28) 0%, rgba(114, 176, 192, 0.05) 72%, transparent 100%);
+      box-shadow: 0 0 0 2px rgba(240, 250, 252, 0.8), inset 0 0 10px rgba(74, 123, 136, 0.25);
+    }
+    .retro-stamp-fx.wally {
+      border-color: rgba(214, 40, 40, 0.94);
+      background: radial-gradient(circle, rgba(214, 40, 40, 0.24) 0%, rgba(214, 40, 40, 0.04) 72%, transparent 100%);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), inset 0 0 10px rgba(214, 40, 40, 0.25);
+    }
+    .retro-stamp-fx.active {
+      animation: retroInkSlam 0.52s cubic-bezier(0.14, 0.92, 0.24, 1) forwards;
+    }
+    @keyframes retroInkSlam {
+      0% {
+        opacity: 0;
+        transform: translate(8px, -18px) scale(2.2) rotate(-16deg);
       }
-      .container {
-        width: 100%;
-        padding: 12px;
+      45% {
+        opacity: 1;
+        transform: translate(0px, 0px) scale(0.92) rotate(4deg);
       }
-      .controls-panel {
-        width: 100%;
+      72% {
+        opacity: 0.85;
+        transform: translate(0px, 0px) scale(1.12) rotate(0deg);
       }
-      .music-toggle-btn {
-        top: 10px;
-        right: 10px;
-      }
-      .desktop-pet {
-        bottom: 10px;
-        left: 10px;
-      }
-      .pet-avatar {
-        width: 60px;
-        height: 60px;
-      }
-      .pet-bubble {
-        font-size: 10px;
-        padding: 6px 10px;
+      100% {
+        opacity: 0;
+        transform: translate(0px, 0px) scale(1.34) rotate(0deg);
       }
     }
+
+    .develop-bar-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 40px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.4s ease, opacity 0.35s ease, margin-top 0.4s ease;
+    }
+    .polaroid-sheet.developed-ready .develop-bar-wrap {
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+    }
+    .develop-track {
+      width: 100%;
+      height: 4px;
+      background: #DFD4C0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .develop-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3A5A43, #8B5E3C);
+      border-radius: 999px;
+      transition: width 2.3s ease-out 0.15s;
+    }
+    .modal.open .polaroid-sheet.ejected .develop-fill {
+      width: 100%;
+    }
+    .develop-status {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6B5744;
+      letter-spacing: 0.4px;
+    }
+
+    .back-editor-bar {
+      margin-top: 0;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: max-height 0.38s ease, opacity 0.32s ease, margin-top 0.38s ease;
+    }
+    .back-editor-bar.visible {
+      margin-top: 8px;
+      max-height: 52px;
+      opacity: 1;
+    }
+    .note-input {
+      flex: 1;
+      min-width: 0;
+      background: #FCF9F2;
+      color: #362C22;
+      border: 1px solid #C6B69E;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    .note-input:focus { border-color: #8B5E3C; }
+
+    .stamp-action-btn {
+      background: #FAF5EC;
+      color: #3E2F22;
+      border: 1px solid #B9A385;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, transform 0.1s ease;
+    }
+    .stamp-action-btn:hover { background: #EFE4D2; }
+    .stamp-action-btn:active { transform: scale(0.95); }
+
+    .modal-actions {
+      margin-top: 10px;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+    .modal-actions.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .btn-sub {
+      background: rgba(32, 48, 37, 0.92);
+      color: #F4EFE6;
+      border: 1px solid #566E5D;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      min-height: 38px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+    }
+    .btn-sub:hover { background: #2E4436; }
+    .btn-sub:active { transform: scale(0.96); }
+    .btn-sub.active-mode {
+      background: #35523E;
+      border-color: #A7D192;
+      color: #FFFFFF;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #9C6B45 0%, #7C5130 100%);
+      color: #fff;
+      border: 1px solid #C69872;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: bold;
+      white-space: nowrap;
+      cursor: pointer;
+      min-height: 38px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { background: #A67B5B; }
+    .btn-primary:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <button id="music-btn" class="music-toggle-btn">
-      <span id="music-icon">🎵</span> <span id="music-text">BGM</span>
-    </button>
-    
-    <div id="youtube-player-container">
-      <div id="yt-player"></div>
+  <div id="flashLayer" class="flash-layer"></div>
+
+  <header class="top-hud">
+    <div class="lang-dropdown" id="langDropdown">
+      <button type="button" class="hud-pill-btn" id="langTriggerBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span>🌐</span>
+        <span id="currentLangLabel">中文</span>
+        <span>▾</span>
+      </button>
+      <div class="lang-menu" id="langMenu" role="listbox">
+        <button type="button" class="lang-option active" data-lang="zh">中文</button>
+        <button type="button" class="lang-option" data-lang="en">English</button>
+        <button type="button" class="lang-option" data-lang="ja">日本語</button>
+        <button type="button" class="lang-option" data-lang="ko">한국어</button>
+      </div>
     </div>
 
-    <div id="hidden-recorder-container">
-      <canvas id="video-record-canvas" width="240" height="720"></canvas>
+    <button type="button" class="hud-pill-btn icon-only" id="soundToggleBtn" aria-label="音效開關">🔇</button>
+  </header>
+
+  <main class="viewfinder-area">
+    <div id="stage" class="stage portrait">
+      <video id="video" playsinline autoplay muted style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;"></video>
+      <canvas id="canvas" width="724" height="1024"></canvas>
+    </div>
+  </main>
+
+  <footer class="bottom-camera-deck">
+    <div class="filter-capsule" role="tablist" aria-label="明信片款式">
+      <button type="button" class="logo-chip active active-basic" id="basicFrameBtn" aria-label="基本款">
+        <img src="xiang%20logo_2.png" alt="基本款" />
+        <span class="chip-label" id="basicChipLabel">基本款</span>
+      </button>
+      <button type="button" class="logo-chip" id="cupidFrameBtn" aria-label="邱比特款">
+        <img src="xiang%20logo_3.png" alt="邱比特款" />
+        <span class="chip-label" id="cupidChipLabel">邱比特款</span>
+      </button>
+      <button type="button" class="logo-chip" id="bubbleFrameBtn" aria-label="泡泡框">
+        <img src="xiang%20logo_4.png" alt="泡泡框" />
+        <span class="chip-label" id="bubbleChipLabel">泡泡框</span>
+      </button>
+      <button type="button" class="logo-chip" id="wallyFrameBtn" aria-label="WHERE'S WALLY">
+        <img src="xiang%20logo_5.png" alt="WHERE'S WALLY" />
+        <span class="chip-label" id="wallyChipLabel">WHERE'S WALLY</span>
+      </button>
     </div>
 
-    <h1 class="exo-title">EXhOrizon in Kaohsiung</h1>
+    <div class="shutter-dock">
+      <div class="dock-side left">
+        <label class="album-thumb-btn" id="albumThumbBtn" title="上傳相簿照片">
+          <span class="album-placeholder">🖼️</span>
+          <img id="albumThumbPreview" alt="" />
+          <input type="file" id="uploadPhotoInput" accept="image/*" hidden />
+        </label>
 
-    <!-- 🎯 像素風跑馬燈 -->
-    <div class="marquee-container">
-      <div class="marquee-text">★ WE ARE ONE ★ EXHORIZON IN KAOHSIUNG ★ KEEP SMILING ★ WE ARE ONE ★</div>
-    </div>
-    
-    <div class="main-layout">
-      <div class="controls-panel">
-        <div class="camera-container">
-          <video id="webcam" autoplay playsinline muted></video>
-          <div id="flash-effect"></div>
-          <div id="countdown-overlay"></div>
-          <button id="flip-btn" class="flip-btn" title="切換前後鏡頭">🔄</button>
-        </div>
+        <button type="button" class="cam-return-chip" id="backToCamBtn">📷 <span id="backToCamText">相機</span></button>
 
-        <div class="picker-group">
-          <label>🖼️ 1. 請選擇專屬相框：</label>
-          <div class="options-row">
-            <div class="frame-option active" data-frame="frame_warm" data-slots="4">
-              <img src="frame_warm.png" alt="warm">
-            </div>
-            <div class="frame-option" data-frame="frame_cool" data-slots="4">
-              <img src="frame_cool.png" alt="cool">
-            </div>
-            <div class="frame-option" data-frame="frame_pink_3" data-slots="3">
-              <img src="frame_pink_3.png" alt="pink">
-            </div>
-            <div class="frame-option" data-frame="frame_blue_3" data-slots="3">
-              <img src="frame_blue_3.png" alt="blue">
-            </div>
-          </div>
-        </div>
-
-        <div class="buttons">
-          <button id="start-btn" class="btn primary">2. 開始連拍 (4張)</button>
-          <button id="retake-btn" class="btn secondary" disabled>重新拍照</button>
-        </div>
-
-        <button id="download-btn" class="btn success" disabled>下載照片作品 💾</button>
-        <button id="download-video-btn" class="btn video-btn" disabled>下載動態相框影片 🎥</button>
+        <button type="button" class="dock-icon-btn" id="orientBtn" aria-label="切換直橫式">
+          <span id="orientIcon">▯</span>
+          <span class="mini-tag" id="orientText">直式</span>
+        </button>
       </div>
 
-      <div class="preview-panel">
-        <div id="photo-strip">
-          <div class="photo-layer">
-            <div class="photo-frame"><canvas id="canvas1"></canvas></div>
-            <div class="photo-frame"><canvas id="canvas2"></canvas></div>
-            <div class="photo-frame"><canvas id="canvas3"></canvas></div>
-            <div class="photo-frame"><canvas id="canvas4"></canvas></div>
+      <button type="button" class="polaroid-shutter-btn" id="snapBtn" aria-label="拍照">
+        <span class="shutter-core"></span>
+      </button>
+
+      <div class="dock-side right">
+        <button type="button" class="dock-icon-btn ar-active" id="arToggleBtn" aria-label="AR 頭框開關">
+          <span>✨</span>
+          <span class="mini-tag" id="headpieceText">AR</span>
+        </button>
+
+        <button type="button" class="dock-icon-btn" id="flipCamBtn" aria-label="翻轉鏡頭">
+          <span>🔄</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal" class="modal">
+    <div class="printer-slot">
+      <div class="slot-lip"></div>
+      <div class="photo-eject-clip">
+        <div id="polaroidSheet" class="polaroid-sheet">
+          <div class="card-stage" id="cardStage">
+            <button type="button" class="card-flip-corner-btn" id="cornerFlipBtn" aria-label="翻轉明信片">↻</button>
+            <div id="retroStampFx" class="retro-stamp-fx"></div>
+            <img id="resultImg" alt="Postcard" />
           </div>
 
-          <img id="frame-overlay" src="frame_warm.png" alt="相框">
-          <img id="final-result-img" alt="長按儲存拍貼">
+          <div class="develop-bar-wrap">
+            <div class="develop-track"><div class="develop-fill"></div></div>
+            <div class="develop-status" id="developStatus">顯影中...</div>
+          </div>
+
+          <div class="back-editor-bar" id="backEditorBar">
+            <input type="text" id="postcardNoteInput" class="note-input" maxlength="40" />
+            <button type="button" class="stamp-action-btn" id="restampBtn">🔏 重新蓋章</button>
+          </div>
         </div>
+      </div>
+
+      <div class="modal-actions" id="modalActions">
+        <button type="button" class="btn-sub" id="closeBtn">重拍</button>
+        <button type="button" class="btn-sub" id="comboSideBtn">雙面合成預覽</button>
+        <button type="button" class="btn-primary" id="saveBtn">儲存</button>
       </div>
     </div>
   </div>
 
-  <!-- 🐾 像素風隨機網頁小寵物 -->
-  <div id="desktop-pet" class="desktop-pet" title="點擊跟精靈對話！">
-    <div id="pet-bubble" class="pet-bubble">WE ARE ONE</div>
-    <div id="pet-avatar" class="pet-avatar"></div>
-  </div>
+  <script>
+    const STAMP_RANDOM_CONFIG = {
+      minScale: 0.85,
+      maxScale: 1.42,
+      maxAngleDeg: 26,
+      minOpacity: 0.84,
+      maxOpacity: 0.98
+    };
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://www.youtube.com/iframe_api"></script>
-  <script src="script.js"></script>
+    const I18N = {
+      zh: {
+        htmlLang: 'zh-TW',
+        title: '象山 AR 明信片',
+        langName: '中文',
+        portrait: '直式',
+        landscape: '橫式',
+        backToCam: '相機',
+        basicFrameTitle: '基本款',
+        cupidFrameTitle: '邱比特款',
+        bubbleFrameTitle: '泡泡框',
+        wallyFrameTitle: "WHERE'S WALLY",
+        headpiece: 'AR',
+        snap: '拍照',
+        retake: '重拍',
+        save: '儲存',
+        comboCard: '雙面合成預覽',
+        comboFooter: 'XIANGSHAN AR POSTCARD COLLECTION ‧ TAIPEI',
+        developing: '顯影中...',
+        restampBtn: '🔏 重新蓋章',
+        notePlaceholder: '寫下明信片短語（點卡片可隨處蓋章）...',
+        stampTitle: '台北 ‧ 象山 XIANGSHAN',
+        filePrefix: '象山明信片',
+        historyQuotes: [
+          '四獸山之一象山，因山勢狀似伏象而得名，見證台北盆地山林變遷。',
+          '清代與日治時期山徑曾是林木採集與山村往來要道，如今成為眺望台北的經典山稜。',
+          '岩壁與林蔭交織的象山古道，承載著城市山林共生與自然保育的記憶。',
+          '登臨象山稜線俯瞰盆地星火，是旅人與台北山城對話的百年風景。'
+        ]
+      },
+      en: {
+        htmlLang: 'en',
+        title: 'Xiangshan AR Postcard',
+        langName: 'EN',
+        portrait: '9:16',
+        landscape: '16:9',
+        backToCam: 'Cam',
+        basicFrameTitle: 'Basic',
+        cupidFrameTitle: 'Cupid',
+        bubbleFrameTitle: 'Bubble',
+        wallyFrameTitle: "WHERE'S WALLY",
+        headpiece: 'AR',
+        snap: 'Snap',
+        retake: 'Retake',
+        save: 'Save',
+        comboCard: 'Front + Back',
+        comboFooter: 'XIANGSHAN AR POSTCARD COLLECTION ‧ TAIPEI',
+        developing: 'Developing...',
+        restampBtn: '🔏 Re-stamp',
+        notePlaceholder: 'Write a note (tap card to stamp)...',
+        stampTitle: 'TAIPEI ‧ XIANGSHAN',
+        filePrefix: 'Xiangshan_Postcard',
+        historyQuotes: [
+          'Named for its elephant-like silhouette among the Four Beasts hills overlooking Taipei.',
+          'Once a quiet forest path and mountain trail, now a timeless ridge above the city.',
+          'Mossy boulders and banyan shade reflect decades of urban-forest conservation.',
+          'From hillside trails to twilight views, Xiangshan holds generations of Taipei memories.'
+        ]
+      },
+      ja: {
+        htmlLang: 'ja',
+        title: '象山 AR ポストカード',
+        langName: 'JP',
+        portrait: '縦',
+        landscape: '横',
+        backToCam: 'カメラ',
+        basicFrameTitle: 'ベーシック',
+        cupidFrameTitle: 'キューピッド',
+        bubbleFrameTitle: 'バブル',
+        wallyFrameTitle: "WHERE'S WALLY",
+        headpiece: 'AR',
+        snap: '撮影',
+        retake: '撮り直す',
+        save: '保存',
+        comboCard: '表裏2面合成',
+        comboFooter: 'XIANGSHAN AR POSTCARD COLLECTION ‧ TAIPEI',
+        developing: '現像中...',
+        restampBtn: '🔏 押し直す',
+        notePlaceholder: 'メッセージを入力（タップで押印）...',
+        stampTitle: '台北 ‧ 象山 XIANGSHAN',
+        filePrefix: '象山ポストカード',
+        historyQuotes: [
+          '四獣山の一つ象山は、伏せた象に似た山容から名付けられた台北の歴史ある丘陵。',
+          'かつての山道や森の面影を残しつつ、今も街と自然をつなぐ展望の稜線として親しまれます。',
+          '岩場と樹林が織りなす山径には、台北の山林とともに歩んだ時間が刻まれています。',
+          '夕暮れと街灯りが灯る象山の風景は、訪れる人々の記憶に残る一枚です。'
+        ]
+      },
+      ko: {
+        htmlLang: 'ko',
+        title: '샹산 AR 엽서',
+        langName: 'KR',
+        portrait: '세로',
+        landscape: '가로',
+        backToCam: '카메라',
+        basicFrameTitle: '기본',
+        cupidFrameTitle: '큐피드',
+        bubbleFrameTitle: '버블',
+        wallyFrameTitle: "WHERE'S WALLY",
+        headpiece: 'AR',
+        snap: '촬영',
+        retake: '재촬영',
+        save: '저장',
+        comboCard: '앞·뒷면 합성',
+        comboFooter: 'XIANGSHAN AR POSTCARD COLLECTION ‧ TAIPEI',
+        developing: '인화 중...',
+        restampBtn: '🔏 다시 찍기',
+        notePlaceholder: '문구 입력 (카드 터치로 스탬프)...',
+        stampTitle: '타이베이 ‧ 샹산 XIANGSHAN',
+        filePrefix: '샹산엽서',
+        historyQuotes: [
+          '사수산 중 하나인 샹산은 코끼리를 닮은 산세에서 유래한 타이베이의 대표 산책로입니다.',
+          '오랜 산길과 울창한 숲길은 도시와 자연이 공존해 온 시간을 품고 있습니다.',
+          '바위 능선과 녹음이 어우러진 샹산의 풍경은 세대를 이어 사랑받는 추억의 공간입니다.',
+          '산등성이에서 바라보는 타이베이의 풍경은 엽서 속 한 장면처럼 오래 남습니다.'
+        ]
+      }
+    };
+
+    let currentLang = 'zh';
+    let soundEnabled = false;
+    let audioCtx = null;
+    let arEnabled = true;
+
+    const stage = document.getElementById('stage');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const video = document.getElementById('video');
+    const arToggleBtn = document.getElementById('arToggleBtn');
+    const headpieceText = document.getElementById('headpieceText');
+
+    const basicFrameBtn = document.getElementById('basicFrameBtn');
+    const cupidFrameBtn = document.getElementById('cupidFrameBtn');
+    const bubbleFrameBtn = document.getElementById('bubbleFrameBtn');
+    const wallyFrameBtn = document.getElementById('wallyFrameBtn');
+    const basicChipLabel = document.getElementById('basicChipLabel');
+    const cupidChipLabel = document.getElementById('cupidChipLabel');
+    const bubbleChipLabel = document.getElementById('bubbleChipLabel');
+    const wallyChipLabel = document.getElementById('wallyChipLabel');
+
+    const orientBtn = document.getElementById('orientBtn');
+    const orientIcon = document.getElementById('orientIcon');
+    const orientText = document.getElementById('orientText');
+    const flipCamBtn = document.getElementById('flipCamBtn');
+    const albumThumbBtn = document.getElementById('albumThumbBtn');
+    const albumThumbPreview = document.getElementById('albumThumbPreview');
+    const uploadPhotoInput = document.getElementById('uploadPhotoInput');
+    const backToCamBtn = document.getElementById('backToCamBtn');
+    const backToCamText = document.getElementById('backToCamText');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const snapBtn = document.getElementById('snapBtn');
+
+    const langDropdown = document.getElementById('langDropdown');
+    const langTriggerBtn = document.getElementById('langTriggerBtn');
+    const currentLangLabel = document.getElementById('currentLangLabel');
+    const langMenu = document.getElementById('langMenu');
+    const langOptions = Array.from(document.querySelectorAll('.lang-option'));
+
+    const modal = document.getElementById('modal');
+    const polaroidSheet = document.getElementById('polaroidSheet');
+    const cardStage = document.getElementById('cardStage');
+    const cornerFlipBtn = document.getElementById('cornerFlipBtn');
+    const resultImg = document.getElementById('resultImg');
+    const retroStampFx = document.getElementById('retroStampFx');
+    const developStatus = document.getElementById('developStatus');
+    const backEditorBar = document.getElementById('backEditorBar');
+    const postcardNoteInput = document.getElementById('postcardNoteInput');
+    const restampBtn = document.getElementById('restampBtn');
+    const modalActions = document.getElementById('modalActions');
+    const closeBtn = document.getElementById('closeBtn');
+    const comboSideBtn = document.getElementById('comboSideBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const flashLayer = document.getElementById('flashLayer');
+
+    const FRAMES = {
+      landscape: ['frame_2.png', 'frame_2_1.png', 'frame_4.png', 'frame5-0.png'],
+      portrait: ['frame_3.png', 'frame_3_1.png', 'frame_4_1.png', 'frame5_1-0.png']
+    };
+    const WALLY_POST_SHOT_FILES = {
+      landscape: 'frame5.png',
+      portrait: 'frame5_1.png'
+    };
+    const XIANG_AR_CANDIDATES = ['xiang 拷貝_2.png', 'xiang 拷貝.png', 'xiang.png', 'head.png'];
+    const CUPID_AR_FILE = 'cupid.png';
+    const BUBBLE_AR_CANDIDATES = ['xiang2.png', 'xiang2.jpg'];
+    const WALLY_AR_FILE = 'wally.png';
+    const BADGE_FILE = 'xiang_2.png';
+
+    let isPortrait = true;
+    let frameStyleIdx = 0;
+    let facingMode = 'user';
+    let currentStream = null;
+    let uploadedPhoto = null;
+    let assetsInitialized = false;
+    let renderRafId = null;
+
+    const loadedFrames = {
+      landscape: [null, null, null, null],
+      portrait: [null, null, null, null]
+    };
+    const frameRatios = {
+      landscape: [1024 / 724, 1024 / 724, 1024 / 724, 1024 / 724],
+      portrait: [724 / 1024, 724 / 1024, 724 / 1024, 724 / 1024]
+    };
+
+    const wallyPostFrameImgs = {
+      landscape: null,
+      portrait: null
+    };
+    let xiangArSource = null;
+    let cupidArSource = null;
+    let bubbleArSource = null;
+    let wallyArSource = null;
+    let badgeRawImg = null;
+    let badgeAlphaSource = null;
+    let faceLandmarks = null;
+
+    let frontCanvasSnapshot = null;
+    let frontDataUrl = '';
+    let frontThumbElement = null;
+    let previewMode = 'front';
+    let developTimer = null;
+    let isDevelopedReady = false;
+    let randomQuoteIdx = 0;
+    let userEditedNote = false;
+
+    let badgeNormX = null;
+    let badgeNormY = null;
+    let badgeRandomScale = 1.05;
+    let badgeRandomAngle = -0.14;
+    let postmarkRandomScale = 1.0;
+    let postmarkRandomAngle = -0.22;
+    let stampInkOpacity = 0.92;
+    let wallyStampVariant = 'badge';
+
+    function resolveStampInkColor() {
+      if (frameStyleIdx === 1) return '#C85A7C';
+      if (frameStyleIdx === 2) return '#4A7B88';
+      if (frameStyleIdx === 3) return '#D62828';
+      return '#2F523A';
+    }
+
+    function randomizeStampTransform(resetPosition = true) {
+      const { minScale, maxScale, maxAngleDeg, minOpacity, maxOpacity } = STAMP_RANDOM_CONFIG;
+      const randRange = (a, b) => a + Math.random() * (b - a);
+      const maxRad = (maxAngleDeg * Math.PI) / 180;
+
+      if (resetPosition) {
+        badgeNormX = null;
+        badgeNormY = null;
+      }
+      badgeRandomScale = randRange(minScale, maxScale);
+      badgeRandomAngle = randRange(-maxRad, maxRad);
+      postmarkRandomScale = randRange(minScale * 0.9, maxScale * 1.15);
+      postmarkRandomAngle = randRange(-maxRad * 1.15, maxRad * 1.15);
+      stampInkOpacity = randRange(minOpacity, maxOpacity);
+
+      if (frameStyleIdx === 3) {
+        const variants = ['badge', 'FOUND!', 'CHECKED!'];
+        wallyStampVariant = variants[Math.floor(Math.random() * variants.length)];
+      } else {
+        wallyStampVariant = 'badge';
+      }
+    }
+
+    function playRetroTaiwanStampSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        const thud = audioCtx.createOscillator();
+        const thudGain = audioCtx.createGain();
+        thud.type = 'triangle';
+        thud.frequency.setValueAtTime(195, now);
+        thud.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+        thudGain.gain.setValueAtTime(0.28, now);
+        thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        thud.connect(thudGain);
+        thudGain.connect(audioCtx.destination);
+        thud.start(now);
+        thud.stop(now + 0.125);
+
+        const slap = audioCtx.createOscillator();
+        const slapGain = audioCtx.createGain();
+        slap.type = 'sine';
+        slap.frequency.setValueAtTime(680, now + 0.01);
+        slap.frequency.exponentialRampToValueAtTime(140, now + 0.05);
+        slapGain.gain.setValueAtTime(0.11, now + 0.01);
+        slapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        slap.connect(slapGain);
+        slapGain.connect(audioCtx.destination);
+        slap.start(now + 0.01);
+        slap.stop(now + 0.06);
+      } catch (_) {}
+    }
+
+    function triggerRetroStampAnimation(withSound = true, fxClientX = null, fxClientY = null, resetPosition = true) {
+      randomizeStampTransform(resetPosition);
+      if (withSound) playRetroTaiwanStampSound();
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate([22, 18, 12]); } catch (_) {}
+      }
+
+      polaroidSheet.classList.remove('retro-stamp-strike');
+      void polaroidSheet.offsetWidth;
+      polaroidSheet.classList.add('retro-stamp-strike');
+
+      if (fxClientX !== null && fxClientY !== null) {
+        const stageRect = cardStage.getBoundingClientRect();
+        retroStampFx.style.left = `${fxClientX - stageRect.left}px`;
+        retroStampFx.style.top = `${fxClientY - stageRect.top}px`;
+      } else {
+        retroStampFx.style.left = '78%';
+        retroStampFx.style.top = '78%';
+      }
+
+      retroStampFx.classList.toggle('cupid', frameStyleIdx === 1);
+      retroStampFx.classList.toggle('bubble', frameStyleIdx === 2);
+      retroStampFx.classList.toggle('wally', frameStyleIdx === 3);
+      retroStampFx.classList.remove('active');
+      void retroStampFx.offsetWidth;
+      retroStampFx.classList.add('active');
+
+      if (previewMode === 'back' || previewMode === 'combo') {
+        updatePreviewModeUI();
+      }
+    }
+
+    function pickRandomBackDefaults() {
+      const quotes = I18N[currentLang].historyQuotes;
+      randomQuoteIdx = Math.floor(Math.random() * quotes.length);
+      randomizeStampTransform(true);
+      userEditedNote = false;
+      postcardNoteInput.value = quotes[randomQuoteIdx];
+    }
+
+    function playShutterAndEjectSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+
+        const ejectOsc = audioCtx.createOscillator();
+        const ejectGain = audioCtx.createGain();
+        ejectOsc.type = 'sine';
+        ejectOsc.frequency.setValueAtTime(160, now + 0.12);
+        ejectOsc.frequency.linearRampToValueAtTime(230, now + 0.65);
+        ejectGain.gain.setValueAtTime(0.001, now + 0.12);
+        ejectGain.gain.linearRampToValueAtTime(0.04, now + 0.25);
+        ejectGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+        ejectOsc.connect(ejectGain);
+        ejectGain.connect(audioCtx.destination);
+        ejectOsc.start(now + 0.12);
+        ejectOsc.stop(now + 0.75);
+      } catch (_) {}
+    }
+
+    function updatePreviewModeUI() {
+      const t = I18N[currentLang];
+      comboSideBtn.textContent = t.comboCard;
+      comboSideBtn.classList.toggle('active-mode', previewMode === 'combo');
+
+      if (isDevelopedReady && (previewMode === 'back' || previewMode === 'combo')) {
+        backEditorBar.classList.add('visible');
+      } else {
+        backEditorBar.classList.remove('visible');
+      }
+
+      if (!frontDataUrl) return;
+      if (previewMode === 'front') {
+        resultImg.src = frontDataUrl;
+      } else if (previewMode === 'back') {
+        resultImg.src = generatePostcardBackCanvas().toDataURL('image/png');
+      } else if (previewMode === 'combo') {
+        resultImg.src = generateComboPostcardDataUrl();
+      }
+    }
+
+    function applyLanguage(lang) {
+      const targetLang = I18N[lang] ? lang : 'zh';
+      currentLang = targetLang;
+      const t = I18N[targetLang];
+
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.title;
+      currentLangLabel.textContent = t.langName;
+
+      orientIcon.textContent = isPortrait ? '▯' : '▭';
+      orientText.textContent = isPortrait ? t.portrait : t.landscape;
+      backToCamText.textContent = t.backToCam;
+
+      basicChipLabel.textContent = t.basicFrameTitle;
+      cupidChipLabel.textContent = t.cupidFrameTitle;
+      bubbleChipLabel.textContent = t.bubbleFrameTitle;
+      wallyChipLabel.textContent = t.wallyFrameTitle;
+
+      headpieceText.textContent = t.headpiece;
+      snapBtn.setAttribute('aria-label', t.snap);
+      closeBtn.textContent = t.retake;
+      saveBtn.textContent = t.save;
+      restampBtn.textContent = t.restampBtn;
+      postcardNoteInput.placeholder = t.notePlaceholder;
+      developStatus.textContent = t.developing;
+
+      if (!userEditedNote) {
+        const safeIdx = randomQuoteIdx % t.historyQuotes.length;
+        postcardNoteInput.value = t.historyQuotes[safeIdx];
+      }
+
+      for (const opt of langOptions) {
+        opt.classList.toggle('active', opt.dataset.lang === targetLang);
+      }
+
+      updatePreviewModeUI();
+    }
+
+    function syncFrameUI() {
+      const btns = [
+        { el: basicFrameBtn, cls: 'active-basic', idx: 0 },
+        { el: cupidFrameBtn, cls: 'active-cupid', idx: 1 },
+        { el: bubbleFrameBtn, cls: 'active-bubble', idx: 2 },
+        { el: wallyFrameBtn, cls: 'active-wally', idx: 3 }
+      ];
+      for (const item of btns) {
+        const isSel = frameStyleIdx === item.idx;
+        item.el.classList.toggle('active', isSel);
+        item.el.classList.toggle(item.cls, isSel);
+      }
+    }
+
+    function getActiveFrameImg() {
+      const orientKey = isPortrait ? 'portrait' : 'landscape';
+      return loadedFrames[orientKey][frameStyleIdx] || loadedFrames[orientKey][0];
+    }
+
+    function getActiveFrameRatio() {
+      const orientKey = isPortrait ? 'portrait' : 'landscape';
+      return frameRatios[orientKey][frameStyleIdx] || frameRatios[orientKey][0];
+    }
+
+    function getActiveArSource() {
+      if (frameStyleIdx === 1) return cupidArSource;
+      if (frameStyleIdx === 2) return bubbleArSource || xiangArSource;
+      if (frameStyleIdx === 3) return wallyArSource;
+      return xiangArSource;
+    }
+
+    function applyFrameAspect() {
+      const ratio = getActiveFrameRatio();
+      stage.style.aspectRatio = `${ratio}`;
+      if (isPortrait) {
+        stage.classList.add('portrait');
+        const h = 1024;
+        const w = Math.max(1, Math.round(h * ratio));
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+      } else {
+        stage.classList.remove('portrait');
+        const w = 1024;
+        const h = Math.max(1, Math.round(w / ratio));
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+      }
+    }
+
+    function isMirrored() {
+      return !uploadedPhoto && facingMode === 'user';
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}/${m}/${d}`;
+    }
+
+    function makeTransparent(img, mode) {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return img;
+
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const cctx = c.getContext('2d');
+        cctx.drawImage(img, 0, 0);
+
+        const imgData = cctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] === 0) continue;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+
+          if (mode === 'frame') {
+            const px = i / 4;
+            const x = px % w;
+            const y = Math.floor(px / w);
+            const inStampArea = (x < w * 0.36) && (y > h * 0.68);
+            if (!inStampArea && r < 24 && g < 24 && b < 24) {
+              data[i + 3] = 0;
+            }
+          } else if (mode === 'bubbleFrame') {
+            const maxCh = Math.max(r, g, b);
+            if (maxCh < 22) {
+              data[i + 3] = 0;
+            } else {
+              const alphaBoost = Math.min(255, Math.round(Math.pow(maxCh / 255, 0.72) * 235));
+              data[i + 3] = Math.min(data[i + 3], alphaBoost);
+            }
+          } else if (mode === 'bubbleAr') {
+            const maxCh = Math.max(r, g, b);
+            if (maxCh < 22) {
+              data[i + 3] = 0;
+            } else {
+              const alphaBoost = Math.min(255, Math.round(Math.pow(maxCh / 255, 0.72) * 240));
+              data[i + 3] = Math.min(data[i + 3], alphaBoost);
+            }
+          } else if (mode === 'ar') {
+            const avg = (r + g + b) / 3;
+            if (avg < 55) {
+              data[i + 3] = 0;
+            }
+          } else if (mode === 'whiteBadge') {
+            const lum = (r + g + b) / 3;
+            if (lum < 35) {
+              data[i + 3] = 0;
+            } else {
+              const strength = Math.min(255, Math.round((lum / 255) * (data[i + 3] / 255) * 255));
+              data[i] = 255;
+              data[i + 1] = 255;
+              data[i + 2] = 255;
+              data[i + 3] = strength;
+            }
+          }
+        }
+
+        cctx.putImageData(imgData, 0, 0);
+        return c;
+      } catch (e) {
+        return img;
+      }
+    }
+
+    function loadSingleImage(fileName, onLoaded) {
+      const img = new Image();
+      img.onload = () => onLoaded(img);
+      img.onerror = () => {};
+      img.src = encodeURI(fileName);
+    }
+
+    function loadFirstAvailable(candidates, idx, onLoaded) {
+      if (idx >= candidates.length) return;
+      const candidate = candidates[idx];
+      const img = new Image();
+      img.onload = () => onLoaded(img);
+      img.onerror = () => loadFirstAvailable(candidates, idx + 1, onLoaded);
+      img.src = encodeURI(candidate);
+    }
+
+    function initAssets() {
+      if (assetsInitialized) return;
+      assetsInitialized = true;
+
+      FRAMES.landscape.forEach((fileName, idx) => {
+        loadSingleImage(fileName, (img) => {
+          const nw = img.naturalWidth || img.width;
+          const nh = img.naturalHeight || img.height;
+          if (nw && nh) frameRatios.landscape[idx] = nw / nh;
+          loadedFrames.landscape[idx] = makeTransparent(img, idx === 2 ? 'bubbleFrame' : 'frame');
+          if (!isPortrait && frameStyleIdx === idx) applyFrameAspect();
+        });
+      });
+
+      FRAMES.portrait.forEach((fileName, idx) => {
+        loadSingleImage(fileName, (img) => {
+          const nw = img.naturalWidth || img.width;
+          const nh = img.naturalHeight || img.height;
+          if (nw && nh) frameRatios.portrait[idx] = nw / nh;
+          loadedFrames.portrait[idx] = makeTransparent(img, idx === 2 ? 'bubbleFrame' : 'frame');
+          if (isPortrait && frameStyleIdx === idx) applyFrameAspect();
+        });
+      });
+
+      loadSingleImage(WALLY_POST_SHOT_FILES.landscape, (img) => {
+        wallyPostFrameImgs.landscape = makeTransparent(img, 'frame');
+      });
+      loadSingleImage(WALLY_POST_SHOT_FILES.portrait, (img) => {
+        wallyPostFrameImgs.portrait = makeTransparent(img, 'frame');
+      });
+
+      loadFirstAvailable(XIANG_AR_CANDIDATES, 0, (img) => {
+        xiangArSource = makeTransparent(img, 'ar');
+      });
+
+      loadSingleImage(CUPID_AR_FILE, (img) => {
+        cupidArSource = makeTransparent(img, 'ar');
+      });
+
+      loadFirstAvailable(BUBBLE_AR_CANDIDATES, 0, (img) => {
+        bubbleArSource = makeTransparent(img, 'bubbleAr');
+      });
+
+      loadSingleImage(WALLY_AR_FILE, (img) => {
+        wallyArSource = makeTransparent(img, 'ar');
+      });
+
+      loadSingleImage(BADGE_FILE, (img) => {
+        badgeRawImg = img;
+        badgeAlphaSource = makeTransparent(img, 'whiteBadge');
+        if (previewMode === 'back' || previewMode === 'combo') {
+          updatePreviewModeUI();
+        }
+      });
+    }
+
+    function drawDateStampOnSnapshot(targetCtx, w, h) {
+      const dateStr = getTodayDate();
+      const isCupid = frameStyleIdx === 1;
+      const isBubble = frameStyleIdx === 2;
+      const isWally = frameStyleIdx === 3;
+      const cmX = isPortrait ? 1.85 : (2.57 + 0.4);
+      const cmY = isPortrait ? 36.78 : 25.59;
+
+      const refW = isPortrait ? 21.0 : 42.0;
+      const refH = isPortrait ? 42.0 : 29.7;
+
+      const px = w * (cmX / refW);
+      const py = h * (cmY / refH);
+      const boxW = w * (4.45 / refW);
+      const boxH = Math.max(12, h * (0.86 / refH));
+      const rad = (3.6 * Math.PI) / 180;
+
+      const baseFontSize = Math.max(11, Math.round(boxH * 0.85));
+      const fontSize = isPortrait ? baseFontSize : Math.round(baseFontSize * 1.3);
+      const safeX = Math.max(8, Math.min(px, w - boxW - 8));
+      const safeY = Math.max(fontSize, Math.min(py, h - fontSize));
+
+      targetCtx.save();
+      targetCtx.translate(safeX, safeY);
+      targetCtx.rotate(rad);
+      targetCtx.font = `bold ${fontSize}px "Courier New", monospace`;
+      targetCtx.textBaseline = 'middle';
+
+      if (isCupid) {
+        targetCtx.strokeStyle = 'rgba(255, 245, 248, 0.88)';
+        targetCtx.lineWidth = isPortrait ? 2.8 : 3.4;
+        targetCtx.strokeText(dateStr, 0, 0);
+        targetCtx.fillStyle = '#D95B82';
+        targetCtx.fillText(dateStr, 0, 0);
+      } else if (isBubble) {
+        targetCtx.strokeStyle = 'rgba(24, 46, 54, 0.88)';
+        targetCtx.lineWidth = isPortrait ? 2.8 : 3.4;
+        targetCtx.strokeText(dateStr, 0, 0);
+        targetCtx.fillStyle = '#EBF9FC';
+        targetCtx.fillText(dateStr, 0, 0);
+      } else if (isWally) {
+        targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+        targetCtx.lineWidth = isPortrait ? 3.0 : 3.6;
+        targetCtx.strokeText(dateStr, 0, 0);
+        targetCtx.fillStyle = '#D62828';
+        targetCtx.fillText(dateStr, 0, 0);
+      } else {
+        targetCtx.strokeStyle = 'rgba(244, 239, 230, 0.75)';
+        targetCtx.lineWidth = isPortrait ? 2.5 : 3.2;
+        targetCtx.strokeText(dateStr, 0, 0);
+        targetCtx.fillStyle = 'rgba(25, 23, 20, 0.95)';
+        targetCtx.fillText(dateStr, 0, 0);
+      }
+      targetCtx.restore();
+    }
+
+    function drawRetroPhotoThumbnail(pCtx, x, y, pw, ph) {
+      pCtx.save();
+      pCtx.beginPath();
+      pCtx.rect(x, y, pw, ph);
+      pCtx.clip();
+
+      pCtx.fillStyle = '#E8DEC8';
+      pCtx.fillRect(x, y, pw, ph);
+
+      const src = frontThumbElement || canvas;
+      const sw = src.naturalWidth || src.width || pw;
+      const sh = src.naturalHeight || src.height || ph;
+      const srcRatio = sw / sh;
+      const dstRatio = pw / ph;
+
+      let drawW, drawH, offsetX, offsetY;
+      if (srcRatio > dstRatio) {
+        drawH = ph;
+        drawW = ph * srcRatio;
+        offsetX = x + (pw - drawW) / 2;
+        offsetY = y;
+      } else {
+        drawW = pw;
+        drawH = pw / srcRatio;
+        offsetX = x;
+        offsetY = y + (ph - drawH) / 2;
+      }
+
+      pCtx.filter = 'sepia(0.58) contrast(1.06) brightness(0.96) saturate(0.82)';
+      pCtx.drawImage(src, offsetX, offsetY, drawW, drawH);
+      pCtx.filter = 'none';
+
+      const vignette = pCtx.createRadialGradient(
+        x + pw / 2, y + ph / 2, Math.min(pw, ph) * 0.2,
+        x + pw / 2, y + ph / 2, Math.max(pw, ph) * 0.72
+      );
+      vignette.addColorStop(0, 'rgba(255, 248, 232, 0.04)');
+      vignette.addColorStop(1, 'rgba(56, 36, 18, 0.34)');
+      pCtx.fillStyle = vignette;
+      pCtx.fillRect(x, y, pw, ph);
+
+      pCtx.restore();
+
+      pCtx.strokeStyle = '#FFFDF8';
+      pCtx.lineWidth = 3;
+      pCtx.strokeRect(x, y, pw, ph);
+
+      pCtx.strokeStyle = 'rgba(139, 94, 60, 0.45)';
+      pCtx.lineWidth = 1;
+      pCtx.strokeRect(x + 2, y + 2, pw - 4, ph - 4);
+    }
+
+    function drawColoredXiangBadge(bctx, cx, cy, baseSize, tintColor) {
+      const src = badgeAlphaSource || badgeRawImg;
+      if (!src) return;
+
+      const finalSize = baseSize * badgeRandomScale;
+      const sw = src.naturalWidth || src.width || 128;
+      const sh = src.naturalHeight || src.height || 128;
+      const ratio = sw / sh;
+
+      let drawW, drawH;
+      if (ratio >= 1) {
+        drawW = finalSize;
+        drawH = finalSize / ratio;
+      } else {
+        drawH = finalSize;
+        drawW = finalSize * ratio;
+      }
+
+      const tintCanvas = document.createElement('canvas');
+      tintCanvas.width = Math.max(1, Math.round(drawW));
+      tintCanvas.height = Math.max(1, Math.round(drawH));
+      const tctx = tintCanvas.getContext('2d');
+
+      tctx.drawImage(src, 0, 0, tintCanvas.width, tintCanvas.height);
+      tctx.globalCompositeOperation = 'source-in';
+      tctx.fillStyle = tintColor;
+      tctx.fillRect(0, 0, tintCanvas.width, tintCanvas.height);
+      tctx.globalCompositeOperation = 'source-over';
+
+      bctx.save();
+      bctx.globalAlpha = stampInkOpacity;
+      bctx.translate(cx, cy);
+      bctx.rotate(badgeRandomAngle);
+      bctx.drawImage(tintCanvas, -tintCanvas.width / 2, -tintCanvas.height / 2);
+      bctx.restore();
+    }
+
+    function drawWallyOvalStamp(bctx, cx, cy, baseSize, labelText) {
+      const rx = baseSize * 0.78 * badgeRandomScale;
+      const ry = baseSize * 0.46 * badgeRandomScale;
+
+      bctx.save();
+      bctx.globalAlpha = stampInkOpacity;
+      bctx.translate(cx, cy);
+      bctx.rotate(badgeRandomAngle);
+
+      bctx.fillStyle = 'rgba(255, 253, 249, 0.72)';
+      bctx.beginPath();
+      bctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      bctx.fill();
+
+      bctx.strokeStyle = '#D62828';
+      bctx.lineWidth = Math.max(2.5, baseSize * 0.045);
+      bctx.beginPath();
+      bctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      bctx.stroke();
+
+      bctx.lineWidth = Math.max(1.2, baseSize * 0.018);
+      bctx.setLineDash([4, 3]);
+      bctx.beginPath();
+      bctx.ellipse(0, 0, rx - 6, ry - 6, 0, 0, Math.PI * 2);
+      bctx.stroke();
+      bctx.setLineDash([]);
+
+      bctx.fillStyle = '#D62828';
+      bctx.font = `900 ${Math.max(12, Math.round(ry * 0.68))}px "Courier New", monospace`;
+      bctx.textAlign = 'center';
+      bctx.textBaseline = 'middle';
+      bctx.fillText(labelText, 0, 1);
+
+      bctx.font = `bold ${Math.max(8, Math.round(ry * 0.28))}px "Courier New", monospace`;
+      bctx.fillText('★ XIANGSHAN ★', 0, ry * 0.56);
+
+      bctx.restore();
+    }
+
+    function generatePostcardBackCanvas() {
+      const t = I18N[currentLang];
+      const isCupid = frameStyleIdx === 1;
+      const isBubble = frameStyleIdx === 2;
+      const isWally = frameStyleIdx === 3;
+      const stampColor = resolveStampInkColor();
+      const accent = stampColor;
+      const secondary = isCupid ? '#E69BB2' : isBubble ? '#86B7C4' : isWally ? '#2B59C3' : '#8B5E3C';
+
+      const bc = document.createElement('canvas');
+      bc.width = canvas.width;
+      bc.height = canvas.height;
+      const bctx = bc.getContext('2d');
+      const w = bc.width;
+      const h = bc.height;
+
+      bctx.fillStyle = isBubble ? '#F2F7F8' : isWally ? '#FFFDF9' : '#F5EFE3';
+      bctx.fillRect(0, 0, w, h);
+
+      bctx.fillStyle = 'rgba(120, 96, 72, 0.05)';
+      for (let y = 0; y < h; y += 6) {
+        for (let x = (y % 12 === 0 ? 0 : 3); x < w; x += 6) {
+          bctx.fillRect(x, y, 1.5, 1.5);
+        }
+      }
+
+      const pad = Math.round(Math.min(w, h) * 0.045);
+      bctx.strokeStyle = accent;
+      bctx.lineWidth = 3;
+      bctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+      bctx.strokeStyle = secondary;
+      bctx.lineWidth = 1;
+      bctx.strokeRect(pad + 8, pad + 8, w - (pad + 8) * 2, h - (pad + 8) * 2);
+
+      const photoW = Math.round(w * 0.24);
+      const photoH = Math.round(photoW * 0.75);
+      const photoX = w - pad - photoW - 22;
+      const photoY = pad + 22;
+      drawRetroPhotoThumbnail(bctx, photoX, photoY, photoW, photoH);
+
+      const postX = photoX - Math.round(photoW * 0.14);
+      const postY = photoY + photoH - Math.round(photoH * 0.14);
+      const postR = Math.max(20, Math.round(photoW * 0.22 * postmarkRandomScale));
+
+      bctx.save();
+      bctx.globalAlpha = stampInkOpacity;
+      bctx.translate(postX, postY);
+      bctx.rotate(postmarkRandomAngle);
+      bctx.fillStyle = isBubble ? 'rgba(242, 247, 248, 0.9)' : 'rgba(245, 239, 227, 0.88)';
+      bctx.beginPath();
+      bctx.arc(0, 0, postR, 0, Math.PI * 2);
+      bctx.fill();
+
+      bctx.strokeStyle = stampColor;
+      bctx.lineWidth = 2.2;
+      bctx.beginPath();
+      bctx.arc(0, 0, postR, 0, Math.PI * 2);
+      bctx.stroke();
+
+      bctx.strokeStyle = stampColor;
+      bctx.lineWidth = 0.85;
+      bctx.setLineDash([2.5, 2]);
+      bctx.beginPath();
+      bctx.arc(0, 0, postR - 4, 0, Math.PI * 2);
+      bctx.stroke();
+      bctx.setLineDash([]);
+
+      bctx.font = `bold ${Math.max(8, Math.round(postR * 0.32))}px "Courier New", monospace`;
+      bctx.fillStyle = stampColor;
+      bctx.textAlign = 'center';
+      bctx.textBaseline = 'middle';
+      bctx.fillText('XIANGSHAN', 0, -postR * 0.24);
+      bctx.fillText(getTodayDate(), 0, postR * 0.24);
+      bctx.restore();
+
+      const leftX = pad + 26;
+      bctx.fillStyle = accent;
+      bctx.font = `bold ${Math.max(16, Math.round(w * 0.028))}px sans-serif`;
+      bctx.textAlign = 'left';
+      bctx.fillText(t.stampTitle, leftX, pad + 52);
+
+      const fallbackQuote = t.historyQuotes[randomQuoteIdx % t.historyQuotes.length];
+      const noteText = (postcardNoteInput.value || '').trim() || fallbackQuote;
+      const textStartY = isPortrait ? Math.round(h * 0.40) : Math.round(h * 0.44);
+      const lineGap = Math.max(38, Math.round(h * 0.065));
+      const contentW = w - (pad + 28) * 2;
+
+      bctx.fillStyle = '#2B241D';
+      bctx.font = `${Math.max(15, Math.round(w * 0.023))}px sans-serif`;
+
+      const lines = [];
+      let currentLine = '';
+      for (const ch of noteText) {
+        const testLine = currentLine + ch;
+        if (bctx.measureText(testLine).width > contentW && currentLine) {
+          lines.push(currentLine);
+          currentLine = ch;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      lines.slice(0, 3).forEach((line, idx) => {
+        bctx.fillText(line, pad + 28, textStartY + idx * lineGap - 10, contentW);
+      });
+
+      bctx.strokeStyle = isBubble
+        ? 'rgba(74, 123, 136, 0.35)'
+        : isWally
+          ? 'rgba(214, 40, 40, 0.28)'
+          : 'rgba(139, 94, 60, 0.35)';
+      bctx.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) {
+        const ly = textStartY + i * lineGap;
+        bctx.beginPath();
+        bctx.moveTo(pad + 28, ly);
+        bctx.lineTo(w - pad - 28, ly);
+        bctx.stroke();
+      }
+
+      const baseBadgeSize = Math.max(66, Math.round(Math.min(w, h) * 0.11));
+      const defaultCx = w - pad - baseBadgeSize * 0.65 - 22;
+      const defaultCy = h - pad - baseBadgeSize * 0.62 - 20;
+      const badgeCx = badgeNormX !== null
+        ? Math.max(pad + baseBadgeSize * 0.5, Math.min(w - pad - baseBadgeSize * 0.5, badgeNormX * w))
+        : defaultCx;
+      const badgeCy = badgeNormY !== null
+        ? Math.max(pad + baseBadgeSize * 0.5, Math.min(h - pad - baseBadgeSize * 0.5, badgeNormY * h))
+        : defaultCy;
+
+      if (isWally && (wallyStampVariant === 'FOUND!' || wallyStampVariant === 'CHECKED!')) {
+        drawWallyOvalStamp(bctx, badgeCx, badgeCy, baseBadgeSize, wallyStampVariant);
+      } else {
+        drawColoredXiangBadge(
+          bctx,
+          badgeCx,
+          badgeCy,
+          baseBadgeSize,
+          stampColor
+        );
+      }
+
+      return bc;
+    }
+
+    function drawMiniHeart(hctx, cx, cy, size, fillColor, angle = 0) {
+      hctx.save();
+      hctx.translate(cx, cy);
+      hctx.rotate(angle);
+      const s = size / 16;
+      hctx.beginPath();
+      hctx.moveTo(0, 5 * s);
+      hctx.bezierCurveTo(-8 * s, -2 * s, -14 * s, -9 * s, -7 * s, -13 * s);
+      hctx.bezierCurveTo(-3 * s, -15 * s, 0, -11 * s, 0, -8 * s);
+      hctx.bezierCurveTo(0, -11 * s, 3 * s, -15 * s, 7 * s, -13 * s);
+      hctx.bezierCurveTo(14 * s, -9 * s, 8 * s, -2 * s, 0, 5 * s);
+      hctx.closePath();
+      hctx.fillStyle = fillColor;
+      hctx.fill();
+      hctx.restore();
+    }
+
+    function drawMiniBubble(bctx, cx, cy, radius) {
+      bctx.save();
+      const grad = bctx.createRadialGradient(
+        cx - radius * 0.32, cy - radius * 0.32, radius * 0.1,
+        cx, cy, radius
+      );
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+      grad.addColorStop(0.55, 'rgba(154, 217, 234, 0.32)');
+      grad.addColorStop(1, 'rgba(110, 175, 195, 0.65)');
+
+      bctx.fillStyle = grad;
+      bctx.beginPath();
+      bctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      bctx.fill();
+
+      bctx.strokeStyle = 'rgba(235, 250, 255, 0.85)';
+      bctx.lineWidth = 1.4;
+      bctx.stroke();
+
+      bctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      bctx.beginPath();
+      bctx.arc(cx - radius * 0.34, cy - radius * 0.34, radius * 0.22, 0, Math.PI * 2);
+      bctx.fill();
+      bctx.restore();
+    }
+
+    function drawCupidHeartsBorder(cctx, cw, ch, outerInset) {
+      const deepPink = '#B83B67';
+      const softRose = '#E87A9E';
+      const heartSize = Math.max(12, Math.round(Math.min(cw, ch) * 0.022));
+      const step = Math.max(36, Math.round(heartSize * 2.5));
+
+      for (let x = outerInset + step * 0.6; x <= cw - outerInset - step * 0.6; x += step) {
+        const idx = Math.round(x / step);
+        const col = idx % 2 === 0 ? deepPink : softRose;
+        const rot = idx % 2 === 0 ? -0.14 : 0.14;
+        drawMiniHeart(cctx, x, outerInset + heartSize * 0.35, heartSize, col, rot);
+        drawMiniHeart(cctx, x, ch - outerInset - heartSize * 0.35, heartSize, col, -rot);
+      }
+
+      for (let y = outerInset + step * 0.8; y <= ch - outerInset - step * 0.8; y += step) {
+        const idx = Math.round(y / step);
+        const col = idx % 2 === 0 ? softRose : deepPink;
+        const rot = idx % 2 === 0 ? 0.12 : -0.12;
+        drawMiniHeart(cctx, outerInset + heartSize * 0.35, y, heartSize, col, rot);
+        drawMiniHeart(cctx, cw - outerInset - heartSize * 0.35, y, heartSize, col, -rot);
+      }
+
+      const cornerOffset = outerInset + heartSize * 0.45;
+      const bigHeart = heartSize * 1.35;
+      drawMiniHeart(cctx, cornerOffset, cornerOffset, bigHeart, deepPink, -0.2);
+      drawMiniHeart(cctx, cw - cornerOffset, cornerOffset, bigHeart, deepPink, 0.2);
+      drawMiniHeart(cctx, cornerOffset, ch - cornerOffset, bigHeart, deepPink, 0.2);
+      drawMiniHeart(cctx, cw - cornerOffset, ch - cornerOffset, bigHeart, deepPink, -0.2);
+    }
+
+    function drawBubbleBorder(cctx, cw, ch, outerInset) {
+      const baseR = Math.max(7, Math.round(Math.min(cw, ch) * 0.012));
+      const step = Math.max(38, Math.round(baseR * 4.5));
+
+      for (let x = outerInset + step * 0.6; x <= cw - outerInset - step * 0.6; x += step) {
+        const idx = Math.round(x / step);
+        const r = idx % 2 === 0 ? baseR * 1.15 : baseR * 0.85;
+        drawMiniBubble(cctx, x, outerInset + baseR * 0.4, r);
+        drawMiniBubble(cctx, x, ch - outerInset - baseR * 0.4, r);
+      }
+
+      for (let y = outerInset + step * 0.8; y <= ch - outerInset - step * 0.8; y += step) {
+        const idx = Math.round(y / step);
+        const r = idx % 2 === 0 ? baseR * 0.85 : baseR * 1.15;
+        drawMiniBubble(cctx, outerInset + baseR * 0.4, y, r);
+        drawMiniBubble(cctx, cw - outerInset - baseR * 0.4, y, r);
+      }
+    }
+
+    function drawWallyStripeBorder(cctx, cw, ch, outerInset) {
+      const stripeW = Math.max(12, Math.round(Math.min(cw, ch) * 0.018));
+      cctx.save();
+      cctx.beginPath();
+      cctx.rect(outerInset, outerInset, cw - outerInset * 2, ch - outerInset * 2);
+      cctx.rect(outerInset + stripeW, outerInset + stripeW, cw - (outerInset + stripeW) * 2, ch - (outerInset + stripeW) * 2);
+      cctx.clip('evenodd');
+
+      cctx.fillStyle = '#FFFFFF';
+      cctx.fillRect(outerInset, outerInset, cw - outerInset * 2, ch - outerInset * 2);
+
+      cctx.fillStyle = '#D62828';
+      const step = stripeW * 2.2;
+      for (let d = -ch; d < cw + ch; d += step) {
+        cctx.beginPath();
+        cctx.moveTo(d, 0);
+        cctx.lineTo(d + stripeW, 0);
+        cctx.lineTo(d + stripeW - ch, ch);
+        cctx.lineTo(d - ch, ch);
+        cctx.closePath();
+        cctx.fill();
+      }
+      cctx.restore();
+    }
+
+    function generateComboPostcardDataUrl() {
+      const t = I18N[currentLang];
+      const isCupid = frameStyleIdx === 1;
+      const isBubble = frameStyleIdx === 2;
+      const isWally = frameStyleIdx === 3;
+      const frontSrc = frontCanvasSnapshot || canvas;
+      const backSrc = generatePostcardBackCanvas();
+      const cardW = frontSrc.width;
+      const cardH = frontSrc.height;
+
+      const margin = Math.round(Math.min(cardW, cardH) * 0.065);
+      const gap = Math.round(Math.min(cardW, cardH) * 0.045);
+      const footerH = Math.round(Math.min(cardW, cardH) * 0.08);
+
+      const comboCanvas = document.createElement('canvas');
+      if (isPortrait) {
+        comboCanvas.width = cardW * 2 + margin * 2 + gap;
+        comboCanvas.height = cardH + margin * 2 + footerH;
+      } else {
+        comboCanvas.width = cardW + margin * 2;
+        comboCanvas.height = cardH * 2 + margin * 2 + gap + footerH;
+      }
+
+      const cctx = comboCanvas.getContext('2d');
+      const cw = comboCanvas.width;
+      const ch = comboCanvas.height;
+
+      const bgGrad = cctx.createLinearGradient(0, 0, cw, ch);
+      if (isCupid) {
+        bgGrad.addColorStop(0, '#4A192D');
+        bgGrad.addColorStop(0.5, '#361120');
+        bgGrad.addColorStop(1, '#260B16');
+      } else if (isBubble) {
+        bgGrad.addColorStop(0, '#274752');
+        bgGrad.addColorStop(0.5, '#1D3740');
+        bgGrad.addColorStop(1, '#14272E');
+      } else if (isWally) {
+        bgGrad.addColorStop(0, '#223A5E');
+        bgGrad.addColorStop(0.5, '#1B2E4B');
+        bgGrad.addColorStop(1, '#132036');
+      } else {
+        bgGrad.addColorStop(0, '#25362B');
+        bgGrad.addColorStop(1, '#1A261E');
+      }
+      cctx.fillStyle = bgGrad;
+      cctx.fillRect(0, 0, cw, ch);
+
+      const outerInset = Math.max(12, Math.round(margin * 0.36));
+      if (isCupid) {
+        cctx.strokeStyle = '#B83B67';
+        cctx.lineWidth = 4;
+        cctx.strokeRect(outerInset, outerInset, cw - outerInset * 2, ch - outerInset * 2);
+
+        const innerInset = outerInset + Math.max(14, Math.round(margin * 0.32));
+        cctx.strokeStyle = '#F08CAE';
+        cctx.lineWidth = 1.8;
+        cctx.strokeRect(innerInset, innerInset, cw - innerInset * 2, ch - innerInset * 2);
+
+        drawCupidHeartsBorder(cctx, cw, ch, outerInset);
+      } else if (isBubble) {
+        cctx.strokeStyle = '#6FAAC0';
+        cctx.lineWidth = 3.5;
+        cctx.strokeRect(outerInset, outerInset, cw - outerInset * 2, ch - outerInset * 2);
+
+        const innerInset = outerInset + Math.max(14, Math.round(margin * 0.32));
+        cctx.strokeStyle = 'rgba(210, 242, 250, 0.72)';
+        cctx.lineWidth = 1.6;
+        cctx.strokeRect(innerInset, innerInset, cw - innerInset * 2, ch - innerInset * 2);
+
+        drawBubbleBorder(cctx, cw, ch, outerInset);
+      } else if (isWally) {
+        drawWallyStripeBorder(cctx, cw, ch, outerInset);
+      } else {
+        cctx.strokeStyle = 'rgba(216, 187, 152, 0.45)';
+        cctx.lineWidth = 2;
+        cctx.strokeRect(outerInset, outerInset, cw - outerInset * 2, ch - outerInset * 2);
+      }
+
+      const frontX = margin;
+      const frontY = margin;
+      const backX = isPortrait ? (margin + cardW + gap) : margin;
+      const backY = isPortrait ? margin : (margin + cardH + gap);
+
+      cctx.save();
+      cctx.shadowColor = isCupid
+        ? 'rgba(92, 16, 44, 0.55)'
+        : isBubble
+          ? 'rgba(14, 38, 46, 0.58)'
+          : 'rgba(0, 0, 0, 0.48)';
+      cctx.shadowBlur = 18;
+      cctx.shadowOffsetY = 8;
+      cctx.drawImage(frontSrc, frontX, frontY, cardW, cardH);
+      cctx.drawImage(backSrc, backX, backY, cardW, cardH);
+      cctx.restore();
+
+      cctx.strokeStyle = isCupid
+        ? '#D95B82'
+        : isBubble
+          ? '#9AD9EA'
+          : isWally
+            ? '#FFFFFF'
+            : 'rgba(245, 239, 227, 0.72)';
+      cctx.lineWidth = isCupid || isBubble || isWally ? 3 : 2;
+      cctx.strokeRect(frontX, frontY, cardW, cardH);
+      cctx.strokeRect(backX, backY, cardW, cardH);
+
+      if (isCupid) {
+        const midHeartSize = Math.max(14, Math.round(Math.min(cardW, cardH) * 0.024));
+        if (isPortrait) {
+          drawMiniHeart(cctx, frontX + cardW + gap / 2, frontY + cardH / 2, midHeartSize * 1.25, '#E86B94', 0);
+        } else {
+          drawMiniHeart(cctx, frontX + cardW / 2, frontY + cardH + gap / 2, midHeartSize * 1.25, '#E86B94', 0);
+        }
+      } else if (isBubble) {
+        const midR = Math.max(9, Math.round(Math.min(cardW, cardH) * 0.015));
+        if (isPortrait) {
+          drawMiniBubble(cctx, frontX + cardW + gap / 2, frontY + cardH / 2, midR);
+        } else {
+          drawMiniBubble(cctx, frontX + cardW / 2, frontY + cardH + gap / 2, midR);
+        }
+      }
+
+      cctx.fillStyle = isCupid ? '#FFC2D6' : isBubble ? '#CBEFF8' : isWally ? '#FFFFFF' : '#E5D3B8';
+      cctx.font = `bold ${Math.max(13, Math.round(footerH * 0.34))}px "Courier New", monospace`;
+      cctx.textAlign = 'center';
+      cctx.textBaseline = 'middle';
+      const footerLabel = isCupid
+        ? `♥ ${t.comboFooter}  |  ${getTodayDate()} ♥`
+        : isWally
+          ? `WHERE'S WALLY ‧ ${t.comboFooter}  |  ${getTodayDate()}`
+          : `${t.comboFooter}  |  ${getTodayDate()}`;
+      cctx.fillText(
+        footerLabel,
+        cw / 2,
+        ch - margin * 0.5 - footerH * 0.36
+      );
+
+      return comboCanvas.toDataURL('image/png');
+    }
+
+    function mapLandmarkToCover(nx, ny, srcW, srcH, targetW, targetH, mirror) {
+      const srcRatio = srcW / srcH;
+      const targetRatio = targetW / targetH;
+      let drawW, drawH, offsetX, offsetY;
+
+      if (srcRatio > targetRatio) {
+        drawH = targetH;
+        drawW = targetH * srcRatio;
+        offsetX = (targetW - drawW) / 2;
+        offsetY = 0;
+      } else {
+        drawW = targetW;
+        drawH = targetW / srcRatio;
+        offsetX = 0;
+        offsetY = (targetH - drawH) / 2;
+      }
+
+      const rawX = offsetX + nx * drawW;
+      const x = mirror ? (targetW - rawX) : rawX;
+      const y = offsetY + ny * drawH;
+      return { x, y };
+    }
+
+    function renderSceneToContext(targetCtx, w, h, frameOverride = null) {
+      targetCtx.clearRect(0, 0, w, h);
+
+      if (uploadedPhoto) {
+        const pw = uploadedPhoto.naturalWidth || uploadedPhoto.width;
+        const ph = uploadedPhoto.naturalHeight || uploadedPhoto.height;
+        drawCoverMediaTo(targetCtx, uploadedPhoto, pw, ph, w, h, false);
+      } else if (video.readyState >= 2 && video.videoWidth > 0) {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        drawCoverMediaTo(targetCtx, video, vw, vh, w, h, isMirrored());
+        drawHeadpieceTo(targetCtx, vw, vh, w, h);
+      } else {
+        targetCtx.fillStyle = '#0F1612';
+        targetCtx.fillRect(0, 0, w, h);
+      }
+
+      const activeFrameImg = frameOverride || getActiveFrameImg();
+      if (activeFrameImg) {
+        targetCtx.drawImage(activeFrameImg, 0, 0, w, h);
+      }
+    }
+
+    function drawCoverMediaTo(targetCtx, source, srcW, srcH, targetW, targetH, mirror) {
+      const srcRatio = srcW / srcH;
+      const targetRatio = targetW / targetH;
+      let drawW, drawH, offsetX, offsetY;
+
+      if (srcRatio > targetRatio) {
+        drawH = targetH;
+        drawW = targetH * srcRatio;
+        offsetX = (targetW - drawW) / 2;
+        offsetY = 0;
+      } else {
+        drawW = targetW;
+        drawH = targetW / srcRatio;
+        offsetX = 0;
+        offsetY = (targetH - drawH) / 2;
+      }
+
+      targetCtx.save();
+      if (mirror) {
+        targetCtx.translate(targetW, 0);
+        targetCtx.scale(-1, 1);
+      }
+      targetCtx.drawImage(source, offsetX, offsetY, drawW, drawH);
+      targetCtx.restore();
+    }
+
+    function drawWallyExpressionBubble(targetCtx, cx, topY, symbol, faceW, angle) {
+      const tNow = performance.now() / 1000;
+      const bounceY = Math.abs(Math.sin(tNow * 6.5)) * (faceW * 0.08);
+      const r = Math.max(16, faceW * 0.16);
+      const bx = cx + faceW * 0.56;
+      const by = topY - bounceY;
+
+      targetCtx.save();
+      targetCtx.translate(bx, by);
+      targetCtx.rotate(angle * 0.5 + 0.12);
+
+      targetCtx.fillStyle = '#FFFFFF';
+      targetCtx.beginPath();
+      targetCtx.moveTo(-r * 0.55, r * 0.45);
+      targetCtx.lineTo(-r * 0.95, r * 1.05);
+      targetCtx.lineTo(-r * 0.15, r * 0.72);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.fillStyle = '#D62828';
+      targetCtx.strokeStyle = '#FFFFFF';
+      targetCtx.lineWidth = Math.max(2.5, r * 0.16);
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, r, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = '#FFFFFF';
+      targetCtx.font = `900 ${Math.round(r * 1.25)}px "Arial Black", sans-serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText(symbol, 0, 1);
+
+      targetCtx.restore();
+    }
+
+    function drawHeadpieceTo(targetCtx, srcW, srcH, w, h) {
+      const activeAr = getActiveArSource();
+      if (uploadedPhoto || !arEnabled || !activeAr || !faceLandmarks) return;
+
+      const forehead = faceLandmarks[10];
+      const chin = faceLandmarks[152];
+      const leftCheek = faceLandmarks[234];
+      const rightCheek = faceLandmarks[454];
+      if (!forehead || !chin || !leftCheek || !rightCheek) return;
+
+      const mirrored = isMirrored();
+
+      const ptA = mapLandmarkToCover(leftCheek.x, leftCheek.y, srcW, srcH, w, h, mirrored);
+      const ptB = mapLandmarkToCover(rightCheek.x, rightCheek.y, srcW, srcH, w, h, mirrored);
+      const ptF = mapLandmarkToCover(forehead.x, forehead.y, srcW, srcH, w, h, mirrored);
+      const ptC = mapLandmarkToCover(chin.x, chin.y, srcW, srcH, w, h, mirrored);
+
+      const screenLeft = ptA.x <= ptB.x ? ptA : ptB;
+      const screenRight = ptA.x <= ptB.x ? ptB : ptA;
+
+      const dx = screenRight.x - screenLeft.x;
+      const dy = screenRight.y - screenLeft.y;
+      const faceW = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+
+      const arW = activeAr.naturalWidth || activeAr.width || 512;
+      const arH = activeAr.naturalHeight || activeAr.height || 512;
+
+      if (frameStyleIdx === 1) {
+        const drawW = faceW * 1.9;
+        const drawH = drawW * (arH / arW);
+        const cx = (screenLeft.x + screenRight.x) / 2;
+        const topY = ptF.y - faceW * 0.22;
+
+        targetCtx.save();
+        targetCtx.translate(cx, topY);
+        targetCtx.rotate(angle);
+        targetCtx.drawImage(activeAr, -drawW / 2, -drawH * 0.22, drawW, drawH);
+        targetCtx.restore();
+      } else if (frameStyleIdx === 2) {
+        const cx = (screenLeft.x + screenRight.x) / 2;
+        const faceMidY = (ptF.y + ptC.y) / 2;
+        const drawW = faceW * 2.45;
+        const drawH = drawW * (arH / arW);
+
+        targetCtx.save();
+        targetCtx.translate(cx, faceMidY);
+        targetCtx.rotate(angle);
+        targetCtx.drawImage(
+          activeAr,
+          -drawW / 2 + drawW * 0.08,
+          -drawH / 2 - drawH * 0.06,
+          drawW,
+          drawH
+        );
+        targetCtx.restore();
+      } else if (frameStyleIdx === 3) {
+        const upperLip = faceLandmarks[13];
+        const lowerLip = faceLandmarks[14];
+        const leftMouth = faceLandmarks[61];
+        const rightMouth = faceLandmarks[291];
+
+        let isMouthOpen = false;
+        let isSmiling = false;
+        if (upperLip && lowerLip && leftMouth && rightMouth) {
+          const mouthOpenDist = Math.hypot(lowerLip.x - upperLip.x, lowerLip.y - upperLip.y);
+          const mouthWidth = Math.max(0.001, Math.hypot(rightMouth.x - leftMouth.x, rightMouth.y - leftMouth.y));
+          const mouthCenterY = (upperLip.y + lowerLip.y) / 2;
+          const cornerAvgY = (leftMouth.y + rightMouth.y) / 2;
+
+          isMouthOpen = (mouthOpenDist / mouthWidth) > 0.32;
+          isSmiling = !isMouthOpen && (mouthCenterY - cornerAvgY) > 0.008;
+        }
+
+        const drawW = faceW * 1.56;
+        const drawH = drawW * (arH / arW);
+        const cx = (screenLeft.x + screenRight.x) / 2;
+        const hatBounce = isMouthOpen ? Math.abs(Math.sin(performance.now() / 120)) * (faceW * 0.06) : 0;
+        const hatAnchorY = ptF.y + faceW * 0.14 - hatBounce;
+
+        targetCtx.save();
+        targetCtx.translate(cx, hatAnchorY);
+        targetCtx.rotate(angle);
+        targetCtx.drawImage(activeAr, -drawW / 2, -drawH * 0.72, drawW, drawH);
+        targetCtx.restore();
+
+        if (isMouthOpen) {
+          drawWallyExpressionBubble(targetCtx, cx, hatAnchorY - drawH * 0.52, '!', faceW, angle);
+        } else if (isSmiling) {
+          drawWallyExpressionBubble(targetCtx, cx, hatAnchorY - drawH * 0.52, '?', faceW, angle);
+        }
+      } else {
+        const cx = (screenLeft.x + screenRight.x) / 2;
+        const faceMidY = (ptF.y + ptC.y) / 2;
+        const drawW = faceW * 1.85;
+        const drawH = drawW * (arH / arW);
+
+        targetCtx.save();
+        targetCtx.translate(cx, faceMidY);
+        targetCtx.rotate(angle);
+        targetCtx.drawImage(
+          activeAr,
+          -drawW / 2 + drawW * 0.16,
+          -drawH / 2 - drawH * 0.05,
+          drawW,
+          drawH
+        );
+        targetCtx.restore();
+      }
+    }
+
+    function startRenderLoop() {
+      if (renderRafId !== null) return;
+      function step() {
+        renderSceneToContext(ctx, canvas.width, canvas.height, null);
+        renderRafId = requestAnimationFrame(step);
+      }
+      renderRafId = requestAnimationFrame(step);
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    let faceMeshStarted = false;
+    let faceMeshInstance = null;
+    let isSendingFaceFrame = false;
+
+    async function openCameraStream() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      if (currentStream) {
+        currentStream.getTracks().forEach((t) => t.stop());
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: facingMode },
+          audio: false
+        });
+        currentStream = stream;
+        video.srcObject = stream;
+        await video.play();
+      } catch (_) {
+        try {
+          const fallbackStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+          currentStream = fallbackStream;
+          video.srcObject = fallbackStream;
+          await video.play();
+        } catch (_) {}
+      }
+    }
+
+    async function initCameraAndAR() {
+      await openCameraStream();
+
+      if (faceMeshStarted) return;
+      faceMeshStarted = true;
+      try {
+        await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js');
+        if (typeof window.FaceMesh === 'function') {
+          faceMeshInstance = new window.FaceMesh({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+          });
+          faceMeshInstance.setOptions({ maxNumFaces: 1, refineLandmarks: true });
+          faceMeshInstance.onResults((res) => {
+            faceLandmarks = (res.multiFaceLandmarks && res.multiFaceLandmarks[0]) || null;
+          });
+
+          async function track() {
+            if (!uploadedPhoto && arEnabled && video.readyState >= 2 && faceMeshInstance && !isSendingFaceFrame) {
+              isSendingFaceFrame = true;
+              try {
+                await faceMeshInstance.send({ image: video });
+              } catch (_) {}
+              isSendingFaceFrame = false;
+            }
+            setTimeout(track, 90);
+          }
+          track();
+        }
+      } catch (_) {}
+    }
+
+    langTriggerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = langMenu.classList.toggle('open');
+      langTriggerBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    for (const opt of langOptions) {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyLanguage(opt.dataset.lang);
+        langMenu.classList.remove('open');
+        langTriggerBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!langDropdown.contains(e.target)) {
+        langMenu.classList.remove('open');
+        langTriggerBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      soundToggleBtn.classList.toggle('sound-on', soundEnabled);
+    });
+
+    arToggleBtn.addEventListener('click', () => {
+      arEnabled = !arEnabled;
+      arToggleBtn.classList.toggle('ar-active', arEnabled);
+      if (!arEnabled) faceLandmarks = null;
+    });
+
+    basicFrameBtn.addEventListener('click', () => {
+      frameStyleIdx = 0;
+      syncFrameUI();
+      applyFrameAspect();
+    });
+
+    cupidFrameBtn.addEventListener('click', () => {
+      frameStyleIdx = 1;
+      syncFrameUI();
+      applyFrameAspect();
+    });
+
+    bubbleFrameBtn.addEventListener('click', () => {
+      frameStyleIdx = 2;
+      syncFrameUI();
+      applyFrameAspect();
+    });
+
+    wallyFrameBtn.addEventListener('click', () => {
+      frameStyleIdx = 3;
+      syncFrameUI();
+      applyFrameAspect();
+    });
+
+    orientBtn.addEventListener('click', () => {
+      isPortrait = !isPortrait;
+      applyLanguage(currentLang);
+      applyFrameAspect();
+    });
+
+    flipCamBtn.addEventListener('click', async () => {
+      uploadedPhoto = null;
+      albumThumbBtn.classList.remove('has-photo');
+      backToCamBtn.classList.remove('visible');
+      facingMode = facingMode === 'user' ? 'environment' : 'user';
+      faceLandmarks = null;
+      await openCameraStream();
+    });
+
+    uploadPhotoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedPhoto = img;
+          albumThumbPreview.src = ev.target.result;
+          albumThumbBtn.classList.add('has-photo');
+          backToCamBtn.classList.add('visible');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    backToCamBtn.addEventListener('click', () => {
+      uploadedPhoto = null;
+      uploadPhotoInput.value = '';
+      albumThumbBtn.classList.remove('has-photo');
+      backToCamBtn.classList.remove('visible');
+    });
+
+    cornerFlipBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isDevelopedReady) return;
+      previewMode = previewMode === 'back' ? 'front' : 'back';
+      updatePreviewModeUI();
+      if (previewMode === 'back') {
+        triggerRetroStampAnimation(true, null, null, false);
+      }
+    });
+
+    cardStage.addEventListener('click', (e) => {
+      if (!isDevelopedReady) return;
+      if (e.target === cornerFlipBtn) return;
+
+      if (previewMode === 'front') {
+        previewMode = 'back';
+        updatePreviewModeUI();
+        triggerRetroStampAnimation(true, null, null, false);
+      } else if (previewMode === 'back') {
+        const imgRect = resultImg.getBoundingClientRect();
+        if (imgRect.width > 0 && imgRect.height > 0) {
+          const nx = Math.max(0.08, Math.min(0.92, (e.clientX - imgRect.left) / imgRect.width));
+          const ny = Math.max(0.08, Math.min(0.92, (e.clientY - imgRect.top) / imgRect.height));
+          badgeNormX = nx;
+          badgeNormY = ny;
+          triggerRetroStampAnimation(true, e.clientX, e.clientY, false);
+        }
+      } else if (previewMode === 'combo') {
+        previewMode = 'front';
+        updatePreviewModeUI();
+      }
+    });
+
+    restampBtn.addEventListener('click', () => {
+      triggerRetroStampAnimation(true, null, null, true);
+    });
+
+    pickRandomBackDefaults();
+    applyLanguage('zh');
+    syncFrameUI();
+    initAssets();
+    applyFrameAspect();
+    startRenderLoop();
+    initCameraAndAR();
+
+    snapBtn.addEventListener('click', () => {
+      const t = I18N[currentLang];
+      playShutterAndEjectSound();
+      if (navigator.vibrate) {
+        try { navigator.vibrate(25); } catch (_) {}
+      }
+
+      flashLayer.classList.add('active');
+      requestAnimationFrame(() => {
+        setTimeout(() => flashLayer.classList.remove('active'), 60);
+      });
+
+      const orientKey = isPortrait ? 'portrait' : 'landscape';
+      const postShotFrame = (frameStyleIdx === 3 && wallyPostFrameImgs[orientKey])
+        ? wallyPostFrameImgs[orientKey]
+        : null;
+
+      const capturedBaseCanvas = document.createElement('canvas');
+      capturedBaseCanvas.width = canvas.width;
+      capturedBaseCanvas.height = canvas.height;
+      const baseCtx = capturedBaseCanvas.getContext('2d');
+      renderSceneToContext(baseCtx, capturedBaseCanvas.width, capturedBaseCanvas.height, postShotFrame);
+
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = canvas.width;
+      snapCanvas.height = canvas.height;
+      const sCtx = snapCanvas.getContext('2d');
+
+      sCtx.filter = 'contrast(1.04) saturate(0.92) sepia(0.12)';
+      sCtx.drawImage(capturedBaseCanvas, 0, 0);
+      sCtx.filter = 'none';
+
+      const vignette = sCtx.createRadialGradient(
+        snapCanvas.width / 2, snapCanvas.height / 2, snapCanvas.width * 0.35,
+        snapCanvas.width / 2, snapCanvas.height / 2, Math.max(snapCanvas.width, snapCanvas.height) * 0.72
+      );
+      vignette.addColorStop(0, 'rgba(0,0,0,0)');
+      vignette.addColorStop(1, 'rgba(30, 22, 14, 0.22)');
+      sCtx.fillStyle = vignette;
+      sCtx.fillRect(0, 0, snapCanvas.width, snapCanvas.height);
+
+      drawDateStampOnSnapshot(sCtx, snapCanvas.width, snapCanvas.height);
+
+      frontThumbElement = capturedBaseCanvas;
+
+      isDevelopedReady = false;
+      polaroidSheet.classList.remove('ejected', 'developed-ready');
+      backEditorBar.classList.remove('visible');
+      modalActions.classList.remove('revealed');
+
+      pickRandomBackDefaults();
+      frontCanvasSnapshot = snapCanvas;
+      frontDataUrl = snapCanvas.toDataURL('image/png');
+      previewMode = 'front';
+      updatePreviewModeUI();
+      developStatus.textContent = t.developing;
+
+      modal.classList.add('open');
+
+      if (developTimer) clearTimeout(developTimer);
+      developTimer = setTimeout(() => {
+        isDevelopedReady = true;
+        polaroidSheet.classList.add('developed-ready');
+        modalActions.classList.add('revealed');
+        updatePreviewModeUI();
+      }, 2200);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          polaroidSheet.classList.add('ejected');
+        });
+      });
+    });
+
+    comboSideBtn.addEventListener('click', () => {
+      if (!isDevelopedReady) return;
+      previewMode = previewMode === 'combo' ? 'front' : 'combo';
+      updatePreviewModeUI();
+      if (previewMode === 'combo') {
+        triggerRetroStampAnimation(true, null, null, false);
+      }
+    });
+
+    postcardNoteInput.addEventListener('input', () => {
+      userEditedNote = true;
+      if (previewMode === 'back' || previewMode === 'combo') {
+        updatePreviewModeUI();
+      }
+    });
+
+    closeBtn.addEventListener('click', () => {
+      if (developTimer) clearTimeout(developTimer);
+      isDevelopedReady = false;
+      modal.classList.remove('open');
+      polaroidSheet.classList.remove('ejected', 'developed-ready');
+      backEditorBar.classList.remove('visible');
+      modalActions.classList.remove('revealed');
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const t = I18N[currentLang];
+      updatePreviewModeUI();
+      const a = document.createElement('a');
+      const orientText = isPortrait ? t.portrait : t.landscape;
+      const styleText =
+        frameStyleIdx === 1
+          ? 'Cupid'
+          : frameStyleIdx === 2
+            ? 'Bubble'
+            : frameStyleIdx === 3
+              ? 'Wally'
+              : 'Basic';
+      const sideText =
+        previewMode === 'combo'
+          ? 'FrontBack'
+          : previewMode === 'back'
+            ? 'Back'
+            : 'Front';
+      a.download = `${t.filePrefix}_${orientText}_${styleText}_${sideText}_${getTodayDate().replace(/\//g, '-')}.png`;
+      a.href = resultImg.src;
+      a.click();
+    });
+  </script>
 </body>
 </html>
